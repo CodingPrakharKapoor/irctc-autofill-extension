@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IRCTC Autofill</title>
+  <link rel="stylesheet" href="sidebar.css" />
+</head>
+<body>
+  <header class="hdr">
+    <div class="brand">
+      <img alt="" id="brandIcon" class="brand-icon" />
+      <div class="brand-text">
+        <span class="brand-title">IRCTC Autofill</span>
+        <span class="panel-hint">stays open across tabs</span>
+      </div>
+    </div>
+    <span class="saved-tag" id="savedTag">All changes saved</span>
+  </header>
+
+  <div id="status" class="status hidden"></div>
+
+  <main class="sections">
+
+    <!-- ═══════════════ 1 · JOURNEY DETAILS ═══════════════ -->
+    <section class="card" id="sec-journey" data-collapsed="false">
+      <div class="sec-head" role="button" tabindex="0" aria-expanded="true">
+        <span class="sec-arrow">▾</span>
+        <span class="sec-title">Journey Details</span>
+        <span class="sec-num">1</span>
+        <button class="sec-fill" data-action="FILL_JOURNEY" type="button" title="Fill journey without expanding">Fill</button>
+      </div>
+      <div class="sec-body">
+        <div class="field">
+          <label class="lbl" for="srcName">From station</label>
+          <div class="station-pick">
+            <input id="srcName" class="station-input" list="stationsDL" placeholder="Type Mumbai, Delhi, NDLS…" autocomplete="off" />
+            <span id="srcCodeBadge" class="badge empty">?</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="dstName">To station</label>
+          <div class="station-pick">
+            <input id="dstName" class="station-input" list="stationsDL" placeholder="Type a name, city or code…" autocomplete="off" />
+            <span id="dstCodeBadge" class="badge empty">?</span>
+          </div>
+        </div>
+
+        <datalist id="stationsDL"></datalist>
+
+        <div class="field">
+          <label class="lbl" for="jDate">Journey date</label>
+          <input id="jDate" type="date" />
+          <p class="sub" id="jDatePretty">—</p>
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <label class="lbl" for="jClass">Class</label>
+            <select id="jClass">
+              <option value="SL">Sleeper (SL)</option>
+              <option value="3A" selected>AC 3 Tier (3A)</option>
+              <option value="2A">AC 2 Tier (2A)</option>
+              <option value="1A">AC First (1A)</option>
+              <option value="CC">AC Chair (CC)</option>
+              <option value="EC">Exec Chair (EC)</option>
+              <option value="2S">Second Sitting (2S)</option>
+              <option value="3E">AC 3 Economy (3E)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="lbl" for="quota">Quota</label>
+            <select id="quota">
+              <option value="GN">General (GN)</option>
+              <option value="TQ" selected>Tatkal (TQ)</option>
+              <option value="PT">Premium Tatkal (PT)</option>
+              <option value="LD">Ladies (LD)</option>
+              <option value="SS">Sr. Citizen (SS)</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="fillJourneyBtn" class="btn btn-primary" type="button">
+          <span>Fill Journey</span>
+          <span class="btn-arrow">→</span>
+        </button>
+        <p class="page-tag">Works on the Train Search page</p>
+      </div>
+    </section>
+
+    <!-- ═══════════════ 2 · TRAIN FILTER ═══════════════ -->
+    <section class="card" id="sec-train" data-collapsed="false">
+      <div class="sec-head" role="button" tabindex="0" aria-expanded="true">
+        <span class="sec-arrow">▾</span>
+        <span class="sec-title">Train Number Filter</span>
+        <span class="sec-num">2</span>
+        <button class="sec-fill" data-action="FIND_TRAIN" type="button" title="Apply filter without expanding">Fill</button>
+      </div>
+      <div class="sec-body">
+        <label class="check">
+          <input id="filterEnabled" type="checkbox" />
+          <span>Only show trains in my list</span>
+        </label>
+        <div id="trainList" class="train-list"></div>
+        <div class="train-add">
+          <input id="trainNoInput" class="train-add-input" placeholder="e.g. 12951" maxlength="5" inputmode="numeric" autocomplete="off" />
+          <button id="addTrainBtn" class="btn-icon" type="button" title="Add train">+</button>
+        </div>
+        <p class="sub">Add the train numbers you're willing to take. When the filter is on, every other result row stays hidden — even if the page re-renders.</p>
+        <button id="findTrainBtn" class="btn btn-secondary" type="button">
+          <span>Apply Filter</span>
+          <span class="btn-arrow">→</span>
+        </button>
+        <p class="page-tag">Works on the Search Results page</p>
+      </div>
+    </section>
+
+    <!-- ═══════════════ 3 · PASSENGER DETAILS + PAYMENT METHOD ═══════════════ -->
+    <section class="card" id="sec-passengers" data-collapsed="false">
+      <div class="sec-head" role="button" tabindex="0" aria-expanded="true">
+        <span class="sec-arrow">▾</span>
+        <span class="sec-title">Passenger Details</span>
+        <span class="sec-num">3</span>
+        <button class="sec-fill" data-action="FILL_PASSENGERS" type="button" title="Fill passengers (and select payment) without expanding">Fill</button>
+      </div>
+      <div class="sec-body">
+        <div id="passengers"></div>
+        <button id="addPassBtn" class="btn btn-ghost" type="button">+ Add passenger</button>
+
+        <div class="divider"></div>
+
+        <div class="grid2">
+          <div class="field">
+            <label class="lbl" for="mobile">Mobile</label>
+            <input id="mobile" placeholder="9876543210" maxlength="10" inputmode="numeric" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label class="lbl" for="nationality">Nationality</label>
+            <select id="nationality">
+              <option value="91" selected>India</option>
+              <option value="0">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="checks">
+          <label class="check"><input id="autoUpgrade" type="checkbox" /><span>Auto-upgrade</span></label>
+          <label class="check"><input id="confirmBerths" type="checkbox" /><span>Book only if confirm berths</span></label>
+          <label class="check"><input id="divyaangPref" type="checkbox" /><span>Divyaangjan preference</span></label>
+        </div>
+
+        <button id="fillPaxBtn" class="btn btn-primary" type="button">
+          <span>Fill Passengers</span>
+          <span class="btn-arrow">→</span>
+        </button>
+        <p class="page-tag">Works on the Passenger Details page</p>
+
+        <div class="divider"></div>
+
+        <div class="subhead">Payment method</div>
+        <div class="field">
+          <label class="lbl" for="paymentMethod">Preferred method</label>
+          <select id="paymentMethod">
+            <option value="">Don't touch — I'll pick myself</option>
+            <option value="BHIM_UPI" selected>Pay through BHIM/UPI</option>
+            <option value="CARD">Pay through Credit / Debit Card</option>
+            <option value="EWALLET">IRCTC eWallet</option>
+            <option value="NETBANKING">Net Banking</option>
+          </select>
+        </div>
+
+        <button id="payBtn" class="btn btn-secondary" type="button">
+          <span>Select on Review Page</span>
+          <span class="btn-arrow">→</span>
+        </button>
+        <p class="page-tag">Works on the Review / Passenger page</p>
+      </div>
+    </section>
+
+    <!-- ═══════════════ 4 · UPI PAYMENT GATEWAY ═══════════════ -->
+    <section class="card" id="sec-payment" data-collapsed="false">
+      <div class="sec-head" role="button" tabindex="0" aria-expanded="true">
+        <span class="sec-arrow">▾</span>
+        <span class="sec-title">UPI Payment Gateway</span>
+        <span class="sec-num">4</span>
+        <button class="sec-fill" data-action="SELECT_PAYMENT_GATEWAY" type="button" title="Select UPI app without expanding">Fill</button>
+      </div>
+      <div class="sec-body">
+        <p class="sub">After you click Pay &amp; Book on the review page, the IRCTC iPay gateway opens. This step clicks <b>BHIM/ UPI/ USSD</b>, then your chosen UPI app.</p>
+        <div class="field">
+          <label class="lbl" for="upiApp">UPI app</label>
+          <select id="upiApp">
+            <option value="">Don't select a UPI app</option>
+            <option value="Paytm" selected>Paytm</option>
+            <option value="PhonePe">PhonePe</option>
+            <option value="Google Pay">Google Pay</option>
+            <option value="Amazon Pay">Amazon Pay</option>
+            <option value="BHIM">BHIM</option>
+            <option value="Freecharge">Freecharge</option>
+            <option value="Mobikwik">Mobikwik</option>
+          </select>
+        </div>
+
+        <button id="payGatewayBtn" class="btn btn-primary" type="button">
+          <span>Select BHIM/UPI → App</span>
+          <span class="btn-arrow">→</span>
+        </button>
+        <p class="page-tag">Works on the IRCTC iPay gateway page</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="ftr">
+    <button id="exportBtn" class="btn-mini" type="button">⤓ Export</button>
+    <button id="dumpBtn" class="btn-mini" type="button" title="Copy the rendered HTML of the form fields on this IRCTC page — paste it back so the selectors can be verified">📋 Structure</button>
+  </footer>
+
+  <p class="legal">
+    Fills form fields only. Never solves CAPTCHA, never clicks Pay &amp; Book, never finalises a booking. You click the final button yourself.
+  </p>
+
+  <div id="dumpModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <b>Page structure (rendered DOM)</b>
+        <button id="dumpCloseBtn" class="btn-close" type="button">✕</button>
+      </div>
+      <p class="sub">Copy this and paste it back. It contains the rendered HTML of the form fields IRCTC shows on this page — enough to verify or fix the extension's selectors.</p>
+      <textarea id="dumpText" class="dump-text" readonly></textarea>
+      <div class="modal-actions">
+        <button id="dumpCopyBtn" class="btn-mini" type="button">Copy to clipboard</button>
+        <span id="dumpHint" class="sub">Then close this panel.</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="sidebar.js"></script>
+</body>
+</html>

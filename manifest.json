@@ -1,0 +1,55 @@
+{
+  "manifest_version": 3,
+  "name": "IRCTC Tatkal Autofill",
+  "version": "2.6.2",
+  "description": "A Chrome side panel for IRCTC. Saves your journey, passengers and contact locally; fills the right fields on the right page with one click. The panel stays open when you switch tabs. Searchable station list, date picker, optional train-number filter, BHIM/UPI payment selection. Never solves the CAPTCHA, never submits, never pays.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Open IRCTC Autofill side panel",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "permissions": ["storage", "activeTab", "scripting", "sidePanel"],
+  "host_permissions": [
+    "https://www.irctc.co.in/*",
+    "https://irctc.co.in/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidebar.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.irctc.co.in/*",
+        "https://irctc.co.in/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "sidebar.html",
+        "sidebar.css",
+        "sidebar.js",
+        "data/stations.json",
+        "icons/icon48.png"
+      ],
+      "matches": [
+        "https://www.irctc.co.in/*",
+        "https://irctc.co.in/*"
+      ]
+    }
+  ]
+}
