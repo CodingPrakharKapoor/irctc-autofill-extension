@@ -1,9 +1,10 @@
-# IRCTC Tatkal Autofill (v2.6.2 — bigger, easier-to-click buttons)
+# IRCTC Tatkal Autofill (v2.6.3 — BHIM/UPI selection works on the new page)
 
 A Chrome extension that fills IRCTC passenger and journey forms with one click.
-v2.6.2 enlarges every clickable button for easier access: the collapsed Fill
-pills nearly double in height (17→28px), primary/secondary buttons get a
-42px min-height and 14px font, and icon/mini buttons grow too.
+v2.6.3 fixes payment-method selection on IRCTC's current Review page: the
+extension refused to act because its page check looked for the old "Pay
+through" wording, which the new page ("BHIM/UPI" / "Cards, Net banking,
+Wallets & Other Payments") doesn't contain.
 are tried in priority order and the first match wins.
 The panel stays open across tabs (v2.3 Side Panel API).
 then switch between IRCTC tabs freely; the panel follows you and fills
@@ -21,6 +22,28 @@ never touches the CAPTCHA, never reads your password, never automates payment.
 > Book, pay.
 
 ---
+
+## What changed in v2.6.3
+
+- **BHIM/UPI (and Cards) now selectable on the current IRCTC Review page.**
+  Root cause found in `content.js`'s message router: before running payment
+  selection it checked `/Pay\s+through/i` against the page text, and that
+  wording only exists on the OLD review page. IRCTC's current page (verified
+  from the real DOM, Dec 2026) shows the two options as "Cards, Net banking,
+  Wallets & Other Payments — Convenience Fee: ₹30/- + GST" and "BHIM/UPI —
+  Convenience Fee: ₹20/- + GST", with no "Pay through" anywhere — so the fill
+  was refused with "No Payment Mode section found…" before the click was ever
+  attempted. The check now looks for the actual `paymentType` radios first
+  (works regardless of wording) and falls back to text matching for both
+  page generations. The label fallback regexes inside `selectPayment` were
+  also updated ("BHIM/UPI", "Cards, Net banking, Wallets…") alongside the
+  old "Pay through …" forms. Value mapping confirmed from the DOM:
+  `paymentType value="2"` = BHIM/UPI (₹20), `value="3"` = Cards (₹30).
+  Verified end-to-end in a real browser with a faithful PrimeNG RadioButton
+  mock on the actual page HTML: old check fails (the bug), new check passes,
+  the `ui-radiobutton-box` of the BHIM/UPI radio is clicked, `aria-checked`
+  flips to true, the native input checks, Cards deselects and the reactive-
+  form model lands on "2".
 
 ## What changed in v2.6.2
 

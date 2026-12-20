@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "IRCTC Tatkal Autofill",
-  "version": "2.6.2",
+  "version": "2.6.3",
   "description": "A Chrome side panel for IRCTC. Saves your journey, passengers and contact locally; fills the right fields on the right page with one click. The panel stays open when you switch tabs. Searchable station list, date picker, optional train-number filter, BHIM/UPI payment selection. Never solves the CAPTCHA, never submits, never pays.",
   "icons": {
     "16": "icons/icon16.png",

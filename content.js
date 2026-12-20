@@ -901,9 +901,14 @@
     const method = (profile.payment && profile.payment.method) || "";
     const report = { ok: true, filled: [], missing: [] };
 
+    // Label regexes must cover BOTH IRCTC page generations. Old review page:
+    // "Pay through BHIM/UPI". Current page (verified Dec 2026 from the real
+    // DOM): options are "Cards, Net banking, Wallets & Other Payments" and
+    // "BHIM/UPI" — no "Pay through" prefix. Strategy 0 (value match) handles
+    // BHIM_UPI/CARD directly; these regexes power the text-based fallbacks.
     const labelRegex = {
-      "BHIM_UPI":  /Pay\s+through\s+BHIM\s*\/\s*UPI/i,
-      "CARD":      /Pay\s+through\s+Credit.*Debit/i,
+      "BHIM_UPI":  /Pay\s+through\s+BHIM\s*\/?\s*UPI|(^|\s)BHIM\s*\/\s*UPI/i,
+      "CARD":      /Pay\s+through\s+Credit.*Debit|Cards,\s*Net\s*banking,\s*Wallets/i,
       "EWALLET":   /IRCTC\s+eWallet/i,
       "NETBANKING":/Net\s*Banking/i,
     };
@@ -1267,9 +1272,22 @@
           report = await findTrain(profile);
         }
       } else if (type === "SELECT_PAYMENT") {
-        const hasPayment = /Pay\s+through/i.test(
-          document.body ? document.body.innerText : ""
+        // Payment-mode detection must cover BOTH IRCTC page generations.
+        // The old review page labelled options "Pay through BHIM/UPI"; the
+        // current one (verified Dec 2026) says just "BHIM/UPI" / "Cards, Net
+        // banking, Wallets & Other Payments" with "Convenience Fee: ₹20/- +
+        // GST" lines, so a /Pay through/ test found nothing and the fill was
+        // refused before we ever tried. Check for the actual radios first
+        // (works regardless of wording), then text as a fallback.
+        const bodyText = document.body ? document.body.innerText : "";
+        const hasPaymentRadios = !!document.querySelector(
+          'input[type="radio"][name="paymentType"], ' +
+          'p-radiobutton[formcontrolname="paymentType"], ' +
+          'p-radiobutton[name="paymentType"]'
         );
+        const hasPayment = hasPaymentRadios ||
+          /Pay\s+through|Convenience\s*Fee|BHIM\s*\/\s*UPI|Payment\s*Mode|Net\s*banking,\s*Wallets/i
+            .test(bodyText);
         if (!hasPayment) {
           report = { ok: false, filled: [], missing: [],
                      message: "No Payment Mode section found on this page. Reach the Review / Passenger Details page that shows payment options first." };
